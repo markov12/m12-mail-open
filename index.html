@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Открыть письмо в Apple Mail</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+         background: #f5f5f7; color: #1d1d1f; }
+  .card { width: min(92vw, 460px); background: #fff; border-radius: 18px; padding: 28px 26px 22px;
+          box-shadow: 0 10px 40px rgba(0,0,0,.08); text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; font-weight: 650; }
+  p { margin: 0 0 16px; color: #56565c; font-size: 14px; line-height: 1.45; }
+  .btn { display: inline-block; width: 100%; padding: 15px 18px; border-radius: 12px; background: #0a84ff;
+         color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
+  .btn:active { background: #0768cc; }
+  .hint { margin: 16px 0 0; font-size: 12px; color: #86868b; word-break: break-all; }
+  code { font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Открыть письмо в Apple Mail</h1>
+  <p id="sub">Нажми на кнопку — письмо откроется в Почте.</p>
+  <a id="btn" class="btn" href="#">📧 Открыть письмо в Почте</a>
+  <p class="hint" id="hint" hidden>Ссылка: <code id="raw"></code></p>
+</div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var m = (p.get('m') || '').trim();
+  if (m.charAt(0) === '<' && m.charAt(m.length - 1) === '>') m = m.slice(1, -1);
+  if (!m || m.indexOf('@') === -1) {
+    document.getElementById('sub').textContent = 'Не указано письмо (нет параметра m).';
+    document.getElementById('btn').style.display = 'none';
+    return;
+  }
+  var target = 'message://' + encodeURIComponent('<' + m + '>');
+  var btn = document.getElementById('btn');
+  btn.href = target;
+  // Автопопытка: сработает, если браузер не требует клика пользователя.
+  setTimeout(function () { try { location.href = target; } catch (e) {} }, 150);
+  // Если автопереход заблокирован — кнопка и запасная строка со ссылкой.
+  document.getElementById('raw').textContent = target;
+  document.getElementById('hint').hidden = false;
+  btn.addEventListener('click', function (e) {
+    // Явный клик: браузер точно спросит разрешение на открытие Mail.
+    e.preventDefault();
+    location.href = target;
+  });
+})();
+</script>
+</body>
+</html>
